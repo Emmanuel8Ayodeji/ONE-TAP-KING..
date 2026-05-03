@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONE TAP KING | Built to Dominate</title>
+    <style>
+        :root {
+            --bg-deep: #0a0000; --bg-dark: #0d0000; --bg-card: #150505;
+            --bg-card-hover: #1a0808; --red-primary: #c0392b; --red-bright: #e74c3c;
+            --red-glow: #ff2d1a; --red-dark: #8b0000; --red-accent: #ff3b2f;
+            --gold: #d4a843; --gold-light: #f0d078; --text-primary: #f0e6e6;
+            --text-secondary: #c0b0b0; --text-muted: #998888;
+            --border-red: #5a1010; --border-glow: #8b1a1a;
+            --shadow-red: 0 0 25px rgba(200, 30, 30, 0.35);
+            --shadow-gold: 0 0 20px rgba(212, 168, 67, 0.3);
+            --glass-bg: rgba(20, 5, 5, 0.75);
+            --font-display: 'Georgia', 'Times New Roman', serif;
+            --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.7;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        #particles-canvas {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            z-index:0; pointer-events:none; opacity:0.7;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--red-primary); }
+
+        .main-wrapper { position: relative; z-index:1; }
+
+        .navbar {
+            position: sticky; top:0; z-index:1000;
+            background: rgba(10,0,0,0.92); backdrop-filter: blur(18px);
+            border-bottom: 2px solid var(--border-red);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.7), var(--shadow-red);
+            padding: 0 2rem;
+        }
+        .nav-inner {
+            max-width:1300px; margin:0 auto;
+            display:flex; align-items:center; justify-content:space-between;
+            height:65px;
+        }
+        .nav-logo-area { display:flex; align-items:center; gap:12px; text-decoration:none; cursor:pointer; }
+        .nav-logo-img {
+            width:44px; height:44px; border-radius:8px; object-fit:cover;
+            border:2px solid var(--red-primary); box-shadow:0 0 15px rgba(200,30,30,0.5);
+            transition: all 0.4s;
+        }
+        .nav-logo-img:hover { box-shadow:0 0 28px rgba(255,40,20,0.8); transform:scale(1.08); }
+        .nav-title {
+            font-family: var(--font-display); font-size:1.3rem; font-weight:900;
+            color:var(--text-primary); letter-spacing:1.5px;
+            text-shadow:0 0 18px rgba(255,50,30,0.5); white-space:nowrap;
+        }
+        .nav-title span { color: var(--red-bright); }
+        .nav-links { display:flex; gap:1.8rem; list-style:none; align-items:center; }
+        .nav-links a {
+            color: var(--text-secondary); text-decoration:none;
+            font-weight:600; font-size:0.95rem; letter-spacing:0.8px;
+            position:relative; transition: color 0.2s;
+        }
+        .nav-links a::after {
+            content:''; position:absolute; bottom:-2px; left:0;
+            width:0; height:2px; background:var(--red-bright);
+            box-shadow:0 0 10px var(--red-glow); transition: width 0.4s;
+        }
+        .nav-links a:hover { color:#fff; }
+        .nav-links a:hover::after { width:100%; }
+        .nav-cta {
+            background: var(--red-primary) !important; color:#fff !important;
+            padding:8px 20px !important; border-radius:25px;
+            font-weight:700 !important; letter-spacing:1px;
+            box-shadow:0 0 18px rgba(200,30,30,0.5);
+            text-transform:uppercase; font-size:0.85rem !important;
+        }
+
+        .hero {
+            position:relative; text-align:center;
+            padding:6rem 2rem 5rem; min-height:85vh;
+            display:flex; align-items:center; justify-content:center; flex-direction:column;
+            background: radial-gradient(ellipse at center, rgba(60,5,5,0.55) 0%, rgba(10,0,0,0.95) 70%, #0a0000 100%);
+        }
+        .hero-content { position:relative; z-index:2; max-width:900px; }
+        .hero-logo-container { margin-bottom:2rem; animation: floatIn 1.2s ease-out; }
+        .hero-logo {
+            width:150px; height:150px; border-radius:24px; object-fit:cover;
+            border:3px solid var(--red-primary);
+            box-shadow: 0 0 50px rgba(220,40,30,0.55), 0 0 100px rgba(180,20,15,0.3), 0 15px 40px rgba(0,0,0,0.6);
+            transition: transform 0.4s, box-shadow 0.4s;
+        }
+        .hero-logo:hover {
+            box-shadow:0 0 70px rgba(255,50,30,0.75), 0 0 130px rgba(200,30,20,0.45);
+            transform:scale(1.06);
+        }
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.8rem,6vw,5rem); font-weight:900; letter-spacing:3px;
+            color:#fff; text-shadow:0 0 30px rgba(255,40,20,0.6), 0 0 60px rgba(200,25,15,0.4);
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+        .hero-motto {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem,2.5vw,1.8rem); color: var(--gold-light);
+            letter-spacing:2px; text-shadow:0 0 15px rgba(212,168,67,0.5);
+        }
+        @keyframes floatIn {
+            0% { opacity:0; transform:translateY(40px) scale(0.85); }
+            60% { opacity:1; transform:translateY(-8px) scale(1.03); }
+            100% { opacity:1; transform:translateY(0) scale(1); }
+        }
+        @keyframes titleGlow {
+            0%,100% { text-shadow:0 0 30px rgba(255,40,20,0.6),0 0 60px rgba(200,25,15,0.4); }
+            50% { text-shadow:0 0 45px rgba(255,60,35,0.85),0 0 90px rgba(220,35,20,0.6); }
+        }
+
+        .section {
+            max-width:1100px; margin:0 auto; padding:4rem 2rem;
+            position:relative; z-index:1;
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem,4vw,3rem); font-weight:900; text-align:center;
+            letter-spacing:2px; color:#fff; margin-bottom:0.5rem;
+            text-shadow:0 0 20px rgba(200,30,30,0.4);
+        }
+        .section-title::after {
+            content:''; display:block; width:80px; height:3px;
+            background:var(--red-bright); margin:0.8rem auto 0;
+            border-radius:3px; box-shadow:0 0 15px rgba(255,40,20,0.6);
+        }
+        .section-subtitle {
+            text-align:center; color:var(--text-muted);
+            font-size:1rem; letter-spacing:1px; margin-bottom:2.5rem;
+        }
+
+        .card-grid {
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+            gap:1.8rem;
+        }
+        .card {
+            background:var(--bg-card); border:1px solid var(--border-red);
+            border-radius:16px; padding:2rem; transition:all 0.4s;
+            position:relative; overflow:hidden;
+            box-shadow:0 8px 32px rgba(0,0,0,0.4);
+        }
+        .card::before {
+            content:''; position:absolute; top:-50%; left:-50%;
+            width:200%; height:200%;
+            background: radial-gradient(circle, rgba(200,30,30,0.04) 0%, transparent 60%);
+            opacity:0; transition:opacity 0.4s; pointer-events:none;
+        }
+        .card:hover {
+            border-color:var(--red-primary);
+            box-shadow:0 12px 40px rgba(0,0,0,0.5), var(--shadow-red);
+            transform:translateY(-4px); background:var(--bg-card-hover);
+        }
+        .card:hover::before { opacity:1; }
+        .card-icon { font-size:2.5rem; margin-bottom:1rem; display:block; }
+        .card h3 {
+            font-family:var(--font-display); font-size:1.4rem;
+            letter-spacing:1px; color:#fff; margin-bottom:0.8rem;
+        }
+        .card p,.card li { color:var(--text-secondary); font-size:0.95rem; }
+        .card ul { list-style:none; padding:0; }
+        .card ul li {
+            padding:0.35rem 0; padding-left:1.5rem; position:relative;
+        }
+        .card ul li::before {
+            content:'▸'; position:absolute; left:0;
+            color:var(--red-bright); font-weight:bold;
+        }
+
+        .leadership-table {
+            width:100%; border-collapse:collapse; margin-top:1rem;
+            border-radius:12px; overflow:hidden;
+            box-shadow:0 8px 30px rgba(0,0,0,0.5);
+        }
+        .leadership-table thead { background:var(--red-dark); }
+        .leadership-table th {
+            padding:1rem 1.5rem; text-align:left;
+            font-family:var(--font-display); letter-spacing:1px; color:#fff;
+        }
+        .leadership-table tbody tr {
+            background:var(--bg-card); border-bottom:1px solid var(--border-red);
+        }
+        .leadership-table tbody tr:hover { background:var(--bg-card-hover); }
+        .leadership-table td { padding:1rem 1.5rem; color:var(--text-secondary); }
+        .rank-badge {
+            display:inline-block; padding:4px 14px; border-radius:20px;
+            font-weight:700; font-size:0.85rem;
+        }
+        .rank-leader {
+            background:rgba(255,40,20,0.25); color:#ff6b5b;
+            border:1px solid rgba(255,60,40,0.5);
+        }
+        .rank-elder {
+            background:rgba(212,168,67,0.2); color:var(--gold-light);
+            border:1px solid rgba(212,168,67,0.5);
+        }
+
+        .info-row {
+            display:flex; flex-wrap:wrap; gap:1.2rem;
+            justify-content:center;
+        }
+        .info-chip {
+            background:var(--bg-card); border:1px solid var(--border-red);
+            border-radius:30px; padding:12px 24px;
+            font-weight:600; letter-spacing:0.8px;
+            color:var(--text-primary); transition:all 0.3s; font-size:0.9rem;
+        }
+        .info-chip:hover {
+            border-color:var(--red-bright); box-shadow:var(--shadow-red);
+            transform:translateY(-3px);
+        }
+        .info-chip .chip-value {
+            display:block; font-size:1.4rem; font-weight:900;
+            color:var(--red-bright); font-family:var(--font-display);
+        }
+
+        .upload-section {
+            background:var(--bg-card); border:2px dashed var(--border-glow);
+            border-radius:20px; padding:2.5rem; text-align:center;
+            max-width:600px; margin:2rem auto;
+        }
+        .upload-section h3 {
+            font-family:var(--font-display); color:#fff; letter-spacing:1px;
+        }
+        .upload-section p { color:var(--text-muted); font-size:0.9rem; margin-bottom:1.2rem; }
+        .upload-btn {
+            display:inline-block; padding:12px 32px;
+            background:var(--red-primary); color:#fff; border-radius:30px;
+            font-weight:700; letter-spacing:1px; cursor:pointer;
+            transition:all 0.3s; border:none;
+            box-shadow:0 0 20px rgba(200,30,30,0.4);
+        }
+        .upload-btn:hover {
+            background:var(--red-bright);
+            box-shadow:0 0 30px rgba(255,50,30,0.6);
+            transform:translateY(-2px);
+        }
+
+        .social-grid { display:flex; flex-wrap:wrap; gap:1.2rem; justify-content:center; }
+        .social-card {
+            display:flex; align-items:center; gap:10px;
+            background:var(--bg-card); border:1px solid var(--border-red);
+            border-radius:14px; padding:14px 24px; text-decoration:none;
+            color:var(--text-primary); font-weight:600; letter-spacing:0.8px;
+            transition:all 0.3s;
+        }
+        .social-card:hover {
+            border-color:var(--red-bright); box-shadow:var(--shadow-red);
+            transform:translateY(-3px);
+        }
+
+        .guild-id-badge {
+            display:inline-block; background:#000;
+            border:2px solid var(--red-primary); border-radius:12px;
+            padding:14px 30px; font-family:var(--font-mono);
+            font-size:1.3rem; letter-spacing:3px; color:var(--red-bright);
+            font-weight:900; box-shadow:0 0 25px rgba(200,30,30,0.4);
+        }
+
+        .footer {
+            text-align:center; padding:3rem 2rem;
+            border-top:2px solid var(--border-red); background:var(--bg-dark);
+            color:var(--text-muted); font-size:0.9rem;
+        }
+
+        /* Admin lock icon */
+        #adminLock {
+            position: fixed; bottom:25px; right:25px;
+            z-index:9999; background:rgba(20,5,5,0.85);
+            backdrop-filter:blur(10px); border:2px solid var(--border-red);
+            border-radius:50%; width:50px; height:50px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.8rem; color:var(--text-muted);
+            cursor:pointer; transition:all 0.3s;
+            box-shadow:0 0 15px rgba(200,30,30,0.4);
+        }
+        #adminLock:hover {
+            color:var(--red-bright); border-color:var(--red-bright);
+            box-shadow:0 0 25px rgba(255,40,20,0.7);
+        }
+
+        .admin-hidden { display:none !important; }
+
+        @media (max-width:768px) {
+            .navbar { padding:0 1rem; }
+            .nav-links { display:none; }
+            .nav-links.active {
+                display:flex; flex-direction:column;
+                position:absolute; top:65px; left:0; width:100%;
+                background:rgba(10,0,0,0.96); padding:1.5rem; gap:1rem;
+            }
+            .menu-toggle {
+                display:block; background:none; border:none; cursor:pointer;
+            }
+            .menu-toggle span {
+                display:block; width:28px; height:3px;
+                background:var(--text-primary); margin:6px 0;
+                border-radius:3px; transition:0.3s;
+            }
+            .hero { padding:4rem 1rem 3rem; min-height:70vh; }
+            .hero-logo { width:110px; height:110px; }
+            .card-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <nav class="navbar" id="navbar">
+        <div class="nav-inner">
+            <a href="#hero" class="nav-logo-area">
+                <img id="navLogoImg" src="" alt="OTK Logo" class="nav-logo-img">
+                <span class="nav-title">ONE TAP <span>KING</span></span>
+            </a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#about">About</a></li>
+                <li><a href="#rules">Rules</a></li>
+                <li><a href="#leadership">Leadership</a></li>
+                <li><a href="#squad">Squad</a></li>
+                <li><a href="#training">Training</a></li>
+                <li><a href="#join" class="nav-cta">Join</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero" id="hero">
+        <div class="hero-content">
+            <div class="hero-logo-container">
+                <img id="heroLogoImg" src="" alt="ONE TAP KING Logo" class="hero-logo">
+            </div>
+            <h1 class="hero-title">ONE TAP KING</h1>
+            <p class="hero-motto">⚔️ Built to Dominate ⚔️</p>
+            <p style="margin-top:1rem; color:var(--text-muted);">🗓️ Established June 6, 2025</p>
+        </div>
+    </header>
+
+    <main>
+        <section class="section" id="about">
+            <h2 class="section-title">Why We Created This Guild</h2>
+            <p class="section-subtitle">Forged in fire. Bound by purpose.</p>
+            <div class="card-grid">
+                <div class="card"><span class="card-icon">🎯</span><h3>Competitive Edge</h3><p>We push each other to Heroic rank and beyond. Weekly tournaments fuel our fire.</p></div>
+                <div class="card"><span class="card-icon">🤝</span><h3>True Friendship</h3><p>A brotherhood where every member is valued, respected, and supported.</p></div>
+                <div class="card"><span class="card-icon">🎉</span><h3>Pure Fun</h3><p>High vibes, celebrate victories, laugh through defeats. Gaming is passion.</p></div>
+                <div class="card"><span class="card-icon">🏆</span><h3>Tournament Ready</h3><p>Train hard on scheduled days to dominate every competition.</p></div>
+            </div>
+        </section>
+
+        <section class="section" id="rules">
+            <h2 class="section-title">Guild Rules</h2>
+            <div class="card-grid">
+                <div class="card"><span class="card-icon">🙏</span><h3>Respect All Members</h3><p>Zero tolerance for toxicity or harassment.</p></div>
+                <div class="card"><span class="card-icon">⚡</span><h3>Activity Required</h3><p>Stay active in game and guild events. Inactive members may be removed.</p></div>
+                <div class="card"><span class="card-icon">🚫</span><h3>No Hacks / Cheats</h3><p>Fair play only. Violators face immediate ban.</p></div>
+                <div class="card"><span class="card-icon">🎤</span><h3>Mic Required</h3><p>Voice communication is mandatory for coordination.</p></div>
+            </div>
+        </section>
+
+        <section class="section" id="leadership">
+            <h2 class="section-title">Leadership</h2>
+            <table class="leadership-table">
+                <thead><tr><th>Rank</th><th>Name</th><th>Role</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="rank-badge rank-leader">👑 LEADER</span></td><td><strong>OTK★WISDOM</strong></td><td>Guild Master</td></tr>
+                    <tr><td><span class="rank-badge rank-elder">⚜️ ELDER</span></td><td>OTK★LONELY</td><td>Senior Officer</td></tr>
+                    <tr><td><span class="rank-badge rank-elder">⚜️ ELDER</span></td><td>OTK★DEMON</td><td>Senior Officer</td></tr>
+                    <tr><td><span class="rank-badge rank-elder">⚜️ ELDER</span></td><td>OTK★LOKI</td><td>Senior Officer</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section" id="squad">
+            <h2 class="section-title">Squad Structure</h2>
+            <div class="info-row">
+                <div class="info-chip"><span class="chip-value">✅</span> Main Squad</div>
+                <div class="info-chip"><span class="chip-value">LV55+</span> Minimum Level</div>
+                <div class="info-chip"><span class="chip-value">🏅 Heroic</span> Rank Required</div>
+                <div class="info-chip"><span class="chip-value">17+</span> Age Limit</div>
+                <div class="info-chip"><span class="chip-value">🎤 Yes</span> Mic Required</div>
+            </div>
+        </section>
+
+        <section class="section" id="training">
+            <h2 class="section-title">Training Schedule</h2>
+            <div class="info-row">
+                <div class="info-chip">📅 MON</div>
+                <div class="info-chip">📅 FRI</div>
+                <div class="info-chip">📅 SAT</div>
+                <div class="info-chip">📅 SUN</div>
+            </div>
+            <p style="text-align:center; margin-top:1.5rem; color:var(--gold-light);">🏆 Weekly Tournament Participation</p>
+        </section>
+
+        <!-- Admin Upload Section (hidden by default) -->
+        <section class="section admin-hidden" id="adminUpload">
+            <h2 class="section-title">Upload Guild Logo</h2>
+            <div class="upload-section">
+                <h3>📤 Choose Your Logo</h3>
+                <p>PNG, JPG, or WebP – stays saved on your device.</p>
+                <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                <button class="upload-btn" id="uploadButton">⬆️ Select & Upload Logo</button>
+                <p id="uploadStatus" style="margin-top:1rem; font-weight:600;"></p>
+                <p style="color:var(--text-muted); margin-top:1rem;">Current logo:</p>
+                <img id="currentLogoPreview" src="" style="max-width:120px; max-height:120px; border-radius:12px; border:2px solid var(--border-red);" alt="Logo preview">
+            </div>
+        </section>
+
+        <section class="section" style="text-align:center;">
+            <h2 class="section-title">We Post Clips!</h2>
+            <div class="social-grid">
+                <a href="https://chat.whatsapp.com/COgzaiwuaAPJXc2mK2pUji" target="_blank" class="social-card">💬 WhatsApp</a>
+                <a href="https://tiktok.com/@onetapkingz" target="_blank" class="social-card">🎬 TikTok</a>
+                <span class="social-card">🎮 Discord (TikTok bio)</span>
+            </div>
+        </section>
+
+        <section class="section" style="text-align:center;">
+            <h2 class="section-title">In-Game Guild ID</h2>
+            <div class="guild-id-badge">🆔 3082002225</div>
+        </section>
+
+        <section class="section" id="join" style="text-align:center;">
+            <h2 class="section-title">How to Apply</h2>
+            <div class="social-grid" style="margin-bottom:1.5rem;">
+                <a href="https://chat.whatsapp.com/COgzaiwuaAPJXc2mK2pUji" target="_blank" class="social-card">💬 Join via WhatsApp</a>
+                <a href="https://tiktok.com/@onetapkingz" target="_blank" class="social-card">🎬 DM on TikTok</a>
+            </div>
+            <p style="color:var(--text-muted);">Or search Guild ID <strong style="color:var(--red-bright);">3082002225</strong> in-game.</p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 <span style="color:var(--red-bright);">ONE TAP KING</span> — Built to Dominate</p>
+        <p style="margin-top:0.3rem;">Leader: OTK★WISDOM | Founded June 6, 2025</p>
+    </footer>
+
+    <!-- Admin Lock Button -->
+    <div id="adminLock" title="Admin Access">🔒</div>
+
+    <script>
+        // ============ PARTICLES ============
+        (function() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resize(); window.addEventListener('resize', () => { resize(); initParticles(); });
+            function initParticles() {
+                const count = Math.min(Math.floor((canvas.width*canvas.height)/9000), 150);
+                particles = [];
+                for (let i=0; i<count; i++) {
+                    particles.push({
+                        x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+                        vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6,
+                        size:Math.random()*2.2+0.6, alpha:Math.random()*0.5+0.2,
+                        pulseSpeed:Math.random()*0.02+0.005, pulseOffset:Math.random()*Math.PI*2
+                    });
+                }
+            }
+            initParticles();
+            function draw(ts) {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x<-20) p.x=canvas.width+20; if (p.x>canvas.width+20) p.x=-20;
+                    if (p.y<-20) p.y=canvas.height+20; if (p.y>canvas.height+20) p.y=-20;
+                    const pulse = Math.sin(ts*p.pulseSpeed+p.pulseOffset)*0.2+0.7;
+                    ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+                    ctx.fillStyle = `rgba(220,50,30,${p.alpha*pulse})`; ctx.fill();
+                    ctx.beginPath(); ctx.arc(p.x,p.y,p.size*2.5,0,Math.PI*2);
+                    ctx.fillStyle = `rgba(200,30,20,${p.alpha*pulse*0.15})`; ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
+
+        // ============ MOBILE MENU ============
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        menuToggle.addEventListener('click', () => navLinks.classList.toggle('active'));
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => navLinks.classList.remove('active'));
+        });
+
+        // ============ LOGO UPLOAD (LOCALSTORAGE) ============
+        const STORAGE_KEY = 'otk_guild_logo';
+        const heroLogo = document.getElementById('heroLogoImg');
+        const navLogo = document.getElementById('navLogoImg');
+        const previewLogo = document.getElementById('currentLogoPreview');
+        const uploadBtn = document.getElementById('uploadButton');
+        const fileInput = document.getElementById('logoFileInput');
+        const statusEl = document.getElementById('uploadStatus');
+
+        function loadLogo() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                heroLogo.src = saved;
+                navLogo.src = saved;
+                previewLogo.src = saved;
+            }
+        }
+        function saveLogo(dataUrl) {
+            localStorage.setItem(STORAGE_KEY, dataUrl);
+            loadLogo();
+            statusEl.textContent = '✅ Logo updated!';
+            statusEl.style.color = '#4caf84';
+        }
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (!file) return;
+            if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+                statusEl.textContent = '❌ Only PNG, JPG, or WebP allowed.';
+                statusEl.style.color = '#ff5c5c';
+                return;
+            }
+            if (file.size > 5*1024*1024) {
+                statusEl.textContent = '❌ File too large (max 5MB).';
+                statusEl.style.color = '#ff5c5c';
+                return;
+            }
+            statusEl.textContent = '⏳ Processing...';
+            statusEl.style.color = '#f0d078';
+            const reader = new FileReader();
+            reader.onload = function(e) { saveLogo(e.target.result); };
+            reader.onerror = function() {
+                statusEl.textContent = '❌ Failed to read file.';
+                statusEl.style.color = '#ff5c5c';
+            };
+            reader.readAsDataURL(file);
+            this.value = '';
+        });
+
+        loadLogo();
+
+        // ============ ADMIN LOCK LOGIC ============
+        const ADMIN_PASSWORD = 'OTKadmin2025';   // <-- CHANGE THIS PASSWORD IF YOU WANT
+        const ADMIN_STORAGE_KEY = 'otk_admin_unlocked';
+        const adminSection = document.getElementById('adminUpload');
+        const lockButton = document.getElementById('adminLock');
+
+        function showAdmin() {
+            adminSection.classList.remove('admin-hidden');
+            lockButton.textContent = '🔓';
+            lockButton.title = 'Admin Unlocked – click to lock';
+            localStorage.setItem(ADMIN_STORAGE_KEY, 'true');
+        }
+
+        function hideAdmin() {
+            adminSection.classList.add('admin-hidden');
+            lockButton.textContent = '🔒';
+            lockButton.title = 'Admin Access';
+            localStorage.removeItem(ADMIN_STORAGE_KEY);
+        }
+
+        // Check if already unlocked
+        if (localStorage.getItem(ADMIN_STORAGE_KEY) === 'true') {
+            showAdmin();
+        }
+
+        lockButton.addEventListener('click', () => {
+            const isUnlocked = adminSection.classList.contains('admin-hidden') === false;
+            if (isUnlocked) {
+                // Lock it
+                if (confirm('Lock admin panel? You will need the password to reopen.')) {
+                    hideAdmin();
+                }
+            } else {
+                // Ask for password
+                const pass = prompt('Enter admin password to unlock logo upload:');
+                if (pass === ADMIN_PASSWORD) {
+                    showAdmin();
+                } else if (pass !== null) {
+                    alert('Incorrect password!');
+                }
+            }
+        });
+
+        console.log('🔥 ONE TAP KING | Built to Dominate | Admin lock active');
+    </script>
+</body>
+</html>
